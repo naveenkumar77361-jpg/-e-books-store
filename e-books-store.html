@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="E-Books Store - अपनी पसंद की डिजिटल किताबें खरीदें।">
+<title>E-Books Store</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f5f7fb;--ink:#172033;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:800;letter-spacing:.2px}.brand span{color:#8bb6ff}
+nav a{color:#fff;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{padding:58px 5%;background:linear-gradient(120deg,#14213d,#2454a6);color:white}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 12px}.hero p{max-width:620px;line-height:1.6;color:#e3ebff}
+.search{width:min(100%,420px);padding:13px 15px;border:0;border-radius:9px;font-size:15px;margin-top:14px}
+.wrap{padding:34px 5%;max-width:1200px;margin:auto}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.section-head h2{margin:0 0 6px}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:22px}
+.book{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 5px 20px #15213b12;border:1px solid #e8edf5}
+.cover{height:180px;display:grid;place-items:center;background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e3a8a;font-size:48px;font-weight:bold}
+.book-body{padding:17px}.book h3{margin:0 0 8px;font-size:18px}.price{font-size:20px;font-weight:800;margin:13px 0;color:#14213d}
+button,.buy{border:0;background:var(--blue);color:white;padding:11px 15px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.buy:hover{background:#1748b5}.about{background:white;border-radius:14px;padding:22px;line-height:1.7}
+footer{text-align:center;padding:25px;background:#111c33;color:#dbe5f7;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#071225b8;z-index:5;padding:18px;align-items:center;justify-content:center}
+.modal.show{display:flex}.panel{background:white;border-radius:15px;padding:24px;max-width:430px;width:100%;text-align:center}
+.panel img{width:190px;height:190px;object-fit:contain;margin:12px auto}.close{float:right;background:#e8edf5;color:#14213d;padding:7px 11px}
+.note{font-size:13px;color:var(--muted);line-height:1.5}.upi{font-weight:800;word-break:break-all}
+@media(max-width:600px){nav a{margin-left:10px}.hero{padding:42px 5%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">E-Books <span>Store</span></div>
+  <nav><a href="#books">Books</a><a href="#about">About</a></nav>
+</header>
+<section class="hero">
+  <h1>ज्ञान की दुनिया, अब आपकी स्क्रीन पर</h1>
+  <p>अपनी पसंद की डिजिटल E-Books खोजें और आसानी से ऑनलाइन खरीदें। अपनी पढ़ाई और सीखने की शुरुआत आज ही करें।</p>
+  <input class="search" id="search" type="search" placeholder="E-Book खोजें..." aria-label="E-Book खोजें">
+</section>
+<main class="wrap" id="books">
+  <div class="section-head"><div><h2>हमारी E-Books</h2><div class="muted">अपनी पसंद की किताब चुनें</div></div></div>
+  <div class="grid" id="bookGrid"></div>
+  <section id="about" style="margin-top:35px">
+    <div class="about"><h2>हमारे बारे में</h2><p>E-Books Store पर आपका स्वागत है। यहाँ आप डिजिटल किताबें खरीद सकते हैं। नई किताबें जोड़ने के लिए नीचे दिए गए कोड में <b>BOOKS</b> सूची को संपादित करें।</p></div>
+  </section>
+</main>
+<footer>© <span id="year"></span> E-Books Store. All rights reserved.</footer>
+<div class="modal" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+  <div class="panel">
+    <button class="close" onclick="closeModal()">बंद करें</button>
+    <h2 id="paymentTitle">पेमेंट करें</h2>
+    <p id="selectedBook"></p>
+    <p>UPI ID: <span class="upi" id="upiText">997385603@ybl</span></p>
+    <img id="qr" alt="UPI payment QR code">
+    <a id="payLink" class="buy" href="#">UPI ऐप से पेमेंट करें</a>
+    <p class="note">पेमेंट करने से पहले नाम और रकम जाँच लें। यह शुरुआती वेबसाइट टेम्पलेट पेमेंट की पुष्टि अपने-आप नहीं करता। पेमेंट सत्यापित करने के बाद ही ग्राहक को PDF भेजें।</p>
+  </div>
+</div>
+<script>
+const UPI_ID = "997385603@ybl";
+const PAYEE_NAME = "E-Books Store";
+
+// अपनी किताबों के नाम और कीमत यहाँ बदलें। वास्तविक PDF लिंक अपने सुरक्षित सर्वर पर रखें।
+const BOOKS = [
+  {title:"Arduino Projects Guide",description:"शुरुआती लोगों के लिए इलेक्ट्रॉनिक्स और Arduino प्रोजेक्ट्स",price:99,cover:"⚡"},
+  {title:"Basic Electronics",description:"इलेक्ट्रॉनिक कंपोनेंट्स और सर्किट की जानकारी",price:79,cover:"🔌"},
+  {title:"Programming Basics",description:"कोडिंग सीखने की शुरुआती गाइड",price:89,cover:"💻"}
+];
+
+const grid = document.getElementById("bookGrid");
+function renderBooks(filter=""){
+  grid.innerHTML="";
+  const items=BOOKS.filter(b=>(b.title+" "+b.description).toLowerCase().includes(filter.toLowerCase()));
+  if(!items.length){grid.innerHTML='<p>कोई E-Book नहीं मिली।</p>';return;}
+  items.forEach((b,i)=>{
+    const card=document.createElement("article");card.className="book";
+    card.innerHTML=`<div class="cover">${b.cover}</div><div class="book-body"><h3></h3><p class="muted"></p><div class="price">₹${b.price}</div><button type="button">Buy Now</button></div>`;
+    card.querySelector("h3").textContent=b.title;
+    card.querySelector(".muted").textContent=b.description;
+    card.querySelector("button").addEventListener("click",()=>openPayment(b));
+    grid.appendChild(card);
+  });
+}
+function openPayment(book){
+  document.getElementById("selectedBook").textContent=`${book.title} — ₹${book.price}`;
+  const upi=`upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(book.price.toFixed(2))}&cu=INR&tn=${encodeURIComponent("E-book: "+book.title)}`;
+  document.getElementById("payLink").href=upi;
+  document.getElementById("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(upi);
+  document.getElementById("paymentModal").classList.add("show");
+}
+function closeModal(){document.getElementById("paymentModal").classList.remove("show")}
+document.getElementById("search").addEventListener("input",e=>renderBooks(e.target.value));
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("paymentModal").addEventListener("click",e=>{if(e.target.id==="paymentModal")closeModal()});
+renderBooks();
+</script>
+</body>
+</html>
